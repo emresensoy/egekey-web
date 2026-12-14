@@ -1,0 +1,99 @@
+1
+00:00:04,000 --> 00:00:09,000
+AI agents can now book flights, check loans and move money.
+
+2
+00:00:09,000 --> 00:00:16,000
+Today we hand them our API keys, our passport and our bank details. One leaked prompt and it's all gone.
+
+3
+00:00:16,000 --> 00:00:22,000
+EgeKey puts the owner's key in an NXP SE050 secure element.
+
+4
+00:00:22,000 --> 00:00:28,500
+Terminal 3 keeps the data and the API keys sealed inside a confidential-compute enclave.
+
+5
+00:00:28,500 --> 00:00:36,000
+The EgeKey Agent Gateway connects any user's AI assistant. It only ever gets answers, never values.
+
+6
+00:00:36,000 --> 00:00:44,000
+The board signs in to Terminal 3: it shows the Sign-In with Ethereum message on its own screen,
+
+7
+00:00:44,000 --> 00:00:52,000
+and signs inside the SE050 only after a PIN and a button press. No private key exists on this computer.
+
+8
+00:00:52,000 --> 00:00:56,000
+Press BOOT instead, and nothing gets signed.
+
+9
+00:00:56,000 --> 00:01:04,000
+The owner seals a record. Nobody, not even EgeKey, can read the values back out.
+
+10
+00:01:04,000 --> 00:01:13,000
+Then grants the agent exactly one function, check, on one contract. One click takes it back.
+
+11
+00:01:13,000 --> 00:01:19,000
+What the agent sees: six yes-or-no answers, no values.
+
+12
+00:01:19,000 --> 00:01:25,400
+Step 5 issues a gateway token bound to the owner's DID, for any MCP client.
+
+13
+00:01:25,400 --> 00:01:33,000
+Claude, connected through the gateway, asks the vault three questions.
+
+14
+00:01:33,000 --> 00:01:42,800
+It gets three booleans. Never a name, a birth date, an income or a debt.
+
+15
+00:01:42,800 --> 00:01:52,000
+A flight search runs inside the enclave, with a sealed Duffel API key.
+
+16
+00:01:52,000 --> 00:02:02,400
+Claude shows the offers and waits for a go-ahead before booking anything.
+
+17
+00:02:02,400 --> 00:02:13,500
+A mistyped price: Claude will not book until it matches the offer.
+
+18
+00:02:13,500 --> 00:02:20,500
+Confirmed. The passenger's name and passport went from the enclave straight to Duffel.
+
+19
+00:02:20,500 --> 00:02:27,600
+Claude got back a booking reference, nothing else. EgeKey's Paymaster paid for the agent's calls.
+
+20
+00:02:27,600 --> 00:02:39,400
+The agent was never granted store, so Terminal 3 refuses it before the contract even runs.
+
+21
+00:02:39,400 --> 00:02:52,200
+Every call is on a tamper-evident audit log: who acted, for whom, which function, and the outcome.
+
+22
+00:02:52,200 --> 00:03:03,000
+The tenant sees how many people use the vault and what the agent did, never what anyone sealed.
+
+23
+00:03:03,000 --> 00:03:12,000
+The gateway counts unique users and the credit it sponsors. EgeKey's own accounts are not counted.
+
+24
+00:03:12,000 --> 00:03:17,500
+EgeKey decides. Terminal 3 enforces. The agent just does its job, without ever holding the keys.
+
+25
+00:03:17,500 --> 00:03:22,000
+Built on the Terminal 3 ADK, an NXP SE050 and an ESP32-S3, for the EgeKey Build on DoraHacks.

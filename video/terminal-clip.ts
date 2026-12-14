@@ -10,7 +10,7 @@
  *   npx tsx video/terminal-clip.ts --replay <out dir> <name>   re-render from <name>.json, no run
  */
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join, resolve, basename } from "node:path";
@@ -23,6 +23,7 @@ if (!outDirArg || !name || (!replay && (!cwd || !command))) {
   process.exit(2);
 }
 const outDir = resolve(outDirArg);
+mkdirSync(outDir, { recursive: true });
 const MAX_GAP_MS = 1200;
 type Transcript = { recorded_at: string; cwd: string; command: string; exit_code: number; chunks: { t: number; text: string }[] };
 const transcript: Transcript = replay ? JSON.parse(readFileSync(join(outDir, `${name}.json`), "utf8")) : await record();
@@ -48,17 +49,18 @@ writeFileSync(join(outDir, `${name}.json`), JSON.stringify(t, null, 2) + "\n");
 return t;
 }
 
-// Largest font (max 26px) that fits the longest line in the 1780px-wide terminal.
-const longest = Math.max(transcript.command.length + 2, ...transcript.chunks.flatMap((c) => c.text.split("\n").map((l) => l.length)));
-const fontPx = Math.min(26, Math.floor(1780 / (0.6 * longest)));
+// Largest font (26px down to 20px) that fits the longest output line in the 1780px-wide
+// terminal; longer lines, and the typed command, wrap.
+const longest = Math.max(...transcript.chunks.flatMap((c) => c.text.split("\n").map((l) => l.length)));
+const fontPx = Math.max(20, Math.min(26, Math.floor(1780 / (0.6 * longest))));
 
 // ---- 2. Replay it in a terminal-looking page and record the page ----
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   html, body { margin: 0; width: 1920px; height: 1080px; background: #0d1117; overflow: hidden; }
-  .win { position: absolute; inset: 40px; background: #010409; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; }
-  .bar { height: 44px; background: #161b22; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: #8b949e; font: 20px system-ui, sans-serif; }
+  .win { position: absolute; inset: 40px; background: #010409; border: 1px solid #30363d; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .bar { flex: none; height: 44px; background: #161b22; display: flex; align-items: center; gap: 10px; padding: 0 18px; color: #8b949e; font: 20px system-ui, sans-serif; }
   .dot { width: 14px; height: 14px; border-radius: 50%; background: #30363d; }
-  pre { margin: 0; padding: 22px 28px; color: #e6edf3; font: ${fontPx}px/1.45 "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+  pre { flex: 1; overflow: hidden; margin: 0; padding: 22px 28px; color: #e6edf3; font: ${fontPx}px/1.45 "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
   .p { color: #3ccf9e; } .bad { color: #f2877d; } .cur { background: #e6edf3; color: #010409; }
 </style></head><body><div class="win"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:14px">egekey@demo: ~/${transcript.cwd}</span></div><pre id="t"></pre></div>
 <script>
@@ -68,7 +70,8 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
   const mark = (s) => esc(s).split("\\n").map((l) => /^!|→ (denied|error)|refused|HTTP 403|denied$/.test(l) ? '<span class="bad">' + l + "</span>" : l).join("\\n");
   let body = "";
-  const draw = (cursor) => { pre.innerHTML = body + (cursor ? '<span class="cur"> </span>' : ""); };
+  // Long output scrolls inside the window, like a real terminal.
+  const draw = (cursor) => { pre.innerHTML = body + (cursor ? '<span class="cur"> </span>' : ""); pre.scrollTop = pre.scrollHeight; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   (async () => {
     const prompt = '<span class="p">$</span> ';
@@ -80,7 +83,6 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
     for (const c of T.chunks) {
       await sleep(Math.min(c.t - last, MAX)); last = c.t;
       body += mark(c.text); draw(true);
-      window.scrollTo(0, document.body.scrollHeight);
     }
     body += prompt; draw(true);
     await sleep(6000);

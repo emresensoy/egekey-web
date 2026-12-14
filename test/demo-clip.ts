@@ -5,10 +5,14 @@
  * no wallet pop-up appears in the clip. Spends a few test credits; leaves the record sealed
  * and the agent allowed.
  *
+ * Last, it creates a gateway token in step 5 (blurred in the clip). That token replaces the
+ * developer DID's previous one; with GATEWAY_TOKEN_OUT set, it is written there (mode 600)
+ * so the operator can put it back into EGEKEY_GATEWAY_TOKEN. It is never printed.
+ *
  *   npx tsx test/demo-clip.ts [out.mp4]
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { Page } from "playwright";
@@ -71,6 +75,17 @@ await show(page, "#log");
 await page.click("#log-btn");
 await until("#log-status", /^$|No activity/);
 await pause(5000);
+
+// Step 5: connect an AI assistant. The token is a credential: blur it on screen.
+// CSSOM writes are allowed under the panel's CSP (style-src 'self'); a <style> tag is not.
+await page.evaluate(() => ["link-token", "link-cmd"].forEach((id) => (document.getElementById(id)!.style.filter = "blur(6px)")));
+await show(page, "#link-btn");
+await page.click("#link-btn");
+await until("#link-status", /Token ready/);
+await show(page, "#link-result");
+await pause(5000);
+const token = await page.inputValue("#link-token");
+if (process.env.GATEWAY_TOKEN_OUT) writeFileSync(process.env.GATEWAY_TOKEN_OUT, token + "\n", { mode: 0o600 });
 
 await context.close();
 await browser.close();

@@ -106,12 +106,12 @@
 
     <div class="box" style="left:0; top:50px; width:320px; height:220px;">
       <h3>Claude</h3>
-      <p>The AI agent: asks questions and books, through MCP tools.</p>
+      <p>Any user's AI assistant. Connects with a token bound to that user's DID.</p>
     </div>
 
     <div class="box" style="left:400px; top:30px; width:320px; height:300px;">
-      <h3>EgeKey MCP Gateway</h3>
-      <p><code>vault_check</code><br><code>flight_search</code><br><code>flight_book</code><br>Holds only the agent's own API key.</p>
+      <h3>EgeKey Agent Gateway</h3>
+      <p>Token → your DID<br>Checks your grant first<br>Paymaster: EgeKey pays the agent's calls<br>Holds the agent key; clients never see it.</p>
     </div>
     <div class="tag ok" style="left:724px; top:252px; font-size:18px;">yes / no, PNR</div>
     <div class="tag" style="left:752px; top:112px;">invoke</div>
