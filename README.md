@@ -34,4 +34,4 @@ nginx site: `deploy/nginx-egekey.conf` → `/etc/nginx/sites-available/egekey`. 
 sets the CSP and relays `/t3n/` to `cn-api.sg.testnet.t3n.terminal3.io`, because the node sends no
 CORS headers. The relay passes the load balancer's `GCLB` affinity cookie, scoped to `/t3n/`:
 without it a session lands on another node and fails with "Session not found". Browsers allow Web
-Crypto only on HTTPS, so the panel works only after `certbot --nginx -d egekey.egerobotics.com`.
+Crypto only on HTTPS; the certificate is from `certbot --nginx -d egekey.egerobotics.com` (auto-renewed).
