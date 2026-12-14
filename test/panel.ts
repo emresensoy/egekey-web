@@ -79,6 +79,16 @@ try {
   await fresh.page.waitForSelector("#app:not([hidden])", { timeout: 90_000 });
   assert.match((await waitForText(fresh.page, "#record-status", /credits/))!, /no test credits/);
   console.log("ok 7 - a new account with zero credits is told to claim credits");
+
+  await fresh.page.click("#link-btn");
+  const linked = await waitForText(fresh.page, "#link-status", /Token ready/, 90_000);
+  assert.match(linked!, /Allow the agent in step 2/, "no grant yet, so the panel says so");
+  const token = await fresh.page.inputValue("#link-token");
+  assert.match(token, /^egk_[A-Za-z0-9_-]{43}$/);
+  assert.match(await fresh.page.inputValue("#link-cmd"), /claude mcp add --transport http egekey https:\/\/egekey\.egerobotics\.com\/mcp --header "Authorization: Bearer egk_/);
+  await fresh.page.click("#link-revoke");
+  await waitForText(fresh.page, "#link-status", /revoked/);
+  console.log("ok 8 - wallet sign-in through the gateway issues a DID-bound token, then revokes it");
   await fresh.browser.close();
 } finally {
   stop();

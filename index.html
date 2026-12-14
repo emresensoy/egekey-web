@@ -92,6 +92,32 @@
         <button id="log-more" type="button" class="secondary small" hidden>Older</button>
         <p id="log-status" class="status"></p>
       </section>
+
+      <section class="card">
+        <h2>5. Use it from your AI assistant</h2>
+        <p>
+          Connect Claude, or any app that speaks MCP, to the EgeKey Agent Gateway. The assistant can then ask
+          your vault the same yes-or-no questions, through the agent you allowed in step 2. EgeKey pays for
+          those calls, up to a daily allowance.
+        </p>
+        <p class="hint">To prove the token is for you, sign in once more: with your wallet, or with a code sent to your email.
+          The token works only for your DID, only for what you allowed, and you can revoke it here.</p>
+        <button id="link-btn" type="button">Create my gateway token</button>
+        <form id="link-otp-form" class="row" hidden>
+          <input id="link-otp" required inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the new email">
+          <button type="submit">Create token</button>
+        </form>
+        <div id="link-result" hidden>
+          <label for="link-token">Your gateway token (shown once; a new token replaces it)</label>
+          <input id="link-token" readonly>
+          <label for="link-cmd">Add it to Claude Code</label>
+          <textarea id="link-cmd" readonly rows="3"></textarea>
+          <p class="hint">Other MCP apps: server URL <code id="link-url"></code>, header <code>Authorization: Bearer &lt;token&gt;</code>.
+            Then ask your assistant to run <code>gateway_status</code>.</p>
+          <button id="link-revoke" type="button" class="danger small">Revoke this token</button>
+        </div>
+        <p id="link-status" class="status"></p>
+      </section>
     </div>
   </main>
 

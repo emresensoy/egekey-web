@@ -4,6 +4,9 @@
  *  which sends no CORS headers. */
 export const NODE_PATH = "/t3n";
 
+/** Same-origin path of the EgeKey Agent Gateway's link endpoints (mcp-gateway, behind nginx). */
+export const GATEWAY_PATH = "/gateway";
+
 /** The private vault contract (agent-vault-starter, extended with lending rules). */
 export const VAULT_CONTRACT = "z:a82fb7e08b1630c5ef1df746fe40663887f77951:vault";
 

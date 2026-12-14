@@ -15,7 +15,7 @@ import {
   type ActivityEntry,
   type GuestToHostHandlers,
 } from "@terminal3/t3n-sdk";
-import { AGENT, BASE_UNITS_PER_CREDIT, CLAIM_PAGE, NODE_PATH, PREVIEW_RULES, VAULT_CONTRACT } from "./config";
+import { AGENT, BASE_UNITS_PER_CREDIT, CLAIM_PAGE, GATEWAY_PATH, NODE_PATH, PREVIEW_RULES, VAULT_CONTRACT } from "./config";
 import { EXAMPLE, fillForm, readForm, renderForm } from "./record";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -26,6 +26,8 @@ setNodeUrl(nodeUrl);
 
 let t3n: T3nClient;
 let myDid = "";
+/** How the user signed in: the gateway link repeats the same sign-in. */
+let signIn: { method: "eth"; address: string } | { method: "email"; email: string };
 
 function status(id: string, text: string, kind: "" | "ok" | "error" = "") {
   const el = $(id);
@@ -91,6 +93,7 @@ $("email-form").addEventListener("submit", async (ev) => {
         };
       });
     const did = await client.authenticate(createEmailOtpAuthInput({ email, getOtpCode }));
+    signIn = { method: "email", email };
     await signedIn(client, did.value, email);
   });
   $<HTMLFormElement>("otp-form").querySelector("button")!.disabled = false;
@@ -103,6 +106,7 @@ $("wallet-btn").addEventListener("click", async () => {
     const client = await newClient({ EthSign: metamask_sign(address) });
     status("signin-status", "Sign the Terminal 3 sign-in message in your wallet…");
     const did = await client.authenticate(createEthAuthInput(address));
+    signIn = { method: "eth", address };
     await signedIn(client, did.value, address);
   });
 });
@@ -273,3 +277,66 @@ async function refreshLog(older = false) {
 
 $("log-btn").addEventListener("click", () => run($<HTMLButtonElement>("log-btn"), "log-status", "Loading…", () => refreshLog()));
 $("log-more").addEventListener("click", () => run($<HTMLButtonElement>("log-more"), "log-status", "Loading…", () => refreshLog(true)));
+
+// ---- 5. AI assistant (EgeKey Agent Gateway) ----
+
+/** POSTs JSON to the gateway on this origin; throws its error message. */
+async function gateway(path: string, body: unknown, token?: string) {
+  const res = await fetch(`${GATEWAY_PATH}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error ?? (res.status === 429 ? "Too many attempts. Wait a minute and try again." : `Gateway error (HTTP ${res.status})`));
+  return json;
+}
+
+let linkedToken = "";
+
+function showToken(linked: { did: string; token: string; mcp_url: string }) {
+  linkedToken = linked.token;
+  $<HTMLInputElement>("link-token").value = linked.token;
+  $<HTMLTextAreaElement>("link-cmd").value = `claude mcp add --transport http egekey ${linked.mcp_url} --header "Authorization: Bearer ${linked.token}"`;
+  $("link-url").textContent = linked.mcp_url;
+  $("link-result").hidden = false;
+  $("link-otp-form").hidden = true;
+  if (linked.did !== myDid) status("link-status", `Warning: the token is for ${linked.did}, not the account signed in here.`, "error");
+  else status("link-status", agentAllowed ? "Token ready." : "Token ready. Allow the agent in step 2, or the assistant will get no answers.", "ok");
+}
+
+$("link-btn").addEventListener("click", () =>
+  run($<HTMLButtonElement>("link-btn"), "link-status", "Starting a Terminal 3 sign-in…", async () => {
+    if (signIn.method === "eth") {
+      const { link_id, message } = await gateway("/link/start", { method: "eth", address: signIn.address });
+      status("link-status", "Sign the Terminal 3 sign-in message in your wallet…");
+      const signature = await (window as any).ethereum.request({ method: "personal_sign", params: [message, signIn.address] });
+      status("link-status", "Checking the signature with Terminal 3…");
+      showToken(await gateway("/link/finish", { link_id, signature }));
+      return;
+    }
+    const { link_id } = await gateway("/link/start", { method: "email", email: signIn.email });
+    status("link-status", `We sent a new code to ${signIn.email}.`);
+    const form = $<HTMLFormElement>("link-otp-form");
+    form.hidden = false;
+    $<HTMLInputElement>("link-otp").value = "";
+    $<HTMLInputElement>("link-otp").focus();
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      return run(form.querySelector("button")!, "link-status", "Checking the code with Terminal 3…", async () =>
+        showToken(await gateway("/link/finish", { link_id, code: $<HTMLInputElement>("link-otp").value.trim() })),
+      );
+    };
+  }),
+);
+
+$("link-revoke").addEventListener("click", () =>
+  run($<HTMLButtonElement>("link-revoke"), "link-status", "Revoking…", async () => {
+    await gateway("/token/revoke", {}, linkedToken);
+    linkedToken = "";
+    $("link-result").hidden = true;
+    $<HTMLInputElement>("link-token").value = "";
+    $<HTMLTextAreaElement>("link-cmd").value = "";
+    status("link-status", "Token revoked. Your assistant can no longer use the gateway.", "ok");
+  }),
+);

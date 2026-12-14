@@ -8,6 +8,12 @@ const t3nProxy = {
     changeOrigin: true,
     rewrite: (p: string) => p.replace(/^\/t3n/, ""),
   },
+  // The EgeKey Agent Gateway (mcp-gateway) on this server. It accepts browser calls only
+  // from the panel's origin, so the local preview presents that origin.
+  "/gateway": {
+    target: "http://127.0.0.1:8796",
+    headers: { origin: "https://egekey.egerobotics.com" },
+  },
 };
 
 // Same policy as deploy/nginx-egekey.conf (keep the two in step). The SDK compiles its
