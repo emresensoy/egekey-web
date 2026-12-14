@@ -6,13 +6,17 @@
 import { chromium, type Page } from "playwright";
 import { Wallet, getBytes } from "ethers";
 
-export async function openWithWallet(url: string, privateKey: string) {
-  const wallet = new Wallet(privateKey);
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/root/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome",
-    args: process.env.CHROME_ARGS?.split("\n") ?? [], // one flag per line
+/** Launches Chromium; CHROME_PATH and CHROME_ARGS (one flag per line) override the defaults. */
+export function launch() {
+  return chromium.launch({
+    executablePath: process.env.CHROME_PATH, // default: this Playwright's Chromium (npx playwright install chromium)
+    args: process.env.CHROME_ARGS?.split("\n") ?? [],
   });
-  const page = await browser.newPage();
-  page.on("pageerror", (e) => console.log("[pageerror]", e.message));
+}
+
+/** Gives `page` a fake window.ethereum that signs with `privateKey` in this Node process. */
+export async function installFakeWallet(page: Page, privateKey: string) {
+  const wallet = new Wallet(privateKey);
   await page.exposeFunction("__testPersonalSign", async (msgHex: string) => wallet.signMessage(getBytes(msgHex)));
   await page.addInitScript((address: string) => {
     (window as any).ethereum = {
@@ -29,8 +33,16 @@ export async function openWithWallet(url: string, privateKey: string) {
       },
     };
   }, wallet.address.toLowerCase());
+  return wallet.address.toLowerCase();
+}
+
+export async function openWithWallet(url: string, privateKey: string) {
+  const browser = await launch();
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => console.log("[pageerror]", e.message));
+  const address = await installFakeWallet(page, privateKey);
   await page.goto(url);
-  return { browser, page, address: wallet.address.toLowerCase() };
+  return { browser, page, address };
 }
 
 export async function waitForText(page: Page, selector: string, re: RegExp, timeoutMs = 90_000) {
