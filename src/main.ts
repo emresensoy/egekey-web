@@ -299,6 +299,7 @@ function showToken(linked: { did: string; token: string; mcp_url: string }) {
   $<HTMLInputElement>("link-token").value = linked.token;
   $<HTMLTextAreaElement>("link-cmd").value = `claude mcp add --transport http egekey ${linked.mcp_url} --header "Authorization: Bearer ${linked.token}"`;
   $("link-url").textContent = linked.mcp_url;
+  $("link-url-app").textContent = linked.mcp_url;
   $("link-result").hidden = false;
   $("link-otp-form").hidden = true;
   if (linked.did !== myDid) status("link-status", `Warning: the token is for ${linked.did}, not the account signed in here.`, "error");

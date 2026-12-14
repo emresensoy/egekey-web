@@ -86,6 +86,7 @@ try {
   const token = await fresh.page.inputValue("#link-token");
   assert.match(token, /^egk_[A-Za-z0-9_-]{43}$/);
   assert.match(await fresh.page.inputValue("#link-cmd"), /claude mcp add --transport http egekey https:\/\/egekey\.egerobotics\.com\/mcp --header "Authorization: Bearer egk_/);
+  assert.equal(await fresh.page.textContent("#link-url-app"), "https://egekey.egerobotics.com/mcp", "Claude app steps show the server URL");
   await fresh.page.click("#link-revoke");
   await waitForText(fresh.page, "#link-status", /revoked/);
   console.log("ok 8 - wallet sign-in through the gateway issues a DID-bound token, then revokes it");

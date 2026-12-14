@@ -70,3 +70,7 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 1.
 
 #link-result { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
 #link-result input, #link-result textarea { width: 100%; font: 0.85em ui-monospace, monospace; resize: none; }
+#link-result p { margin: 0.4rem 0 0; }
+#link-result ol.steps { margin: 0; padding-left: 1.3rem; }
+#link-result ol.steps li { margin: 0.2rem 0; }
+#link-result #link-revoke { justify-self: start; }

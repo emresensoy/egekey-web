@@ -110,7 +110,15 @@
         <div id="link-result" hidden>
           <label for="link-token">Your gateway token (shown once; a new token replaces it)</label>
           <input id="link-token" readonly>
-          <label for="link-cmd">Add it to Claude Code</label>
+          <p><strong>Claude app (claude.ai or Claude Desktop), no terminal needed:</strong></p>
+          <ol class="steps">
+            <li>Open <strong>Customize &gt; Connectors</strong>, click <strong>+ Add</strong>, then <strong>Add custom connector</strong>.</li>
+            <li>Server URL: <code id="link-url-app"></code>, then <strong>Continue</strong>.</li>
+            <li>Sign-in method: <strong>API key</strong>. Paste the token above, Send as <strong>Authorization: Bearer</strong>, then <strong>Add</strong>.</li>
+            <li>In a new chat, turn EgeKey on under <strong>+ &gt; Connectors</strong>, and ask: <em>Check my EgeKey vault: am I over 18?</em></li>
+          </ol>
+          <p class="hint">Free plans allow one custom connector.</p>
+          <label for="link-cmd">Or add it to Claude Code</label>
           <textarea id="link-cmd" readonly rows="3"></textarea>
           <p class="hint">Other MCP apps: server URL <code id="link-url"></code>, header <code>Authorization: Bearer &lt;token&gt;</code>.
             Then ask your assistant to run <code>gateway_status</code>.</p>
