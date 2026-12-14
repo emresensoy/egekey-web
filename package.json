@@ -12,10 +12,10 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "",
   "type": "module",
-  "private": "true",
+  "private": true,
   "dependencies": {
     "@terminal3/t3n-sdk": "^5.47.1"
   },
