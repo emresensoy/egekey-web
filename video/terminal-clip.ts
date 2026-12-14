@@ -24,7 +24,8 @@ if (!outDirArg || !name || (!replay && (!cwd || !command))) {
 }
 const outDir = resolve(outDirArg);
 mkdirSync(outDir, { recursive: true });
-const MAX_GAP_MS = 1200;
+// Waits are capped so idle time does not drag; CLIP_MAX_GAP_MS raises the cap for clips synced to camera footage.
+const MAX_GAP_MS = Number(process.env.CLIP_MAX_GAP_MS ?? 1200);
 type Transcript = { recorded_at: string; cwd: string; command: string; exit_code: number; chunks: { t: number; text: string }[] };
 const transcript: Transcript = replay ? JSON.parse(readFileSync(join(outDir, `${name}.json`), "utf8")) : await record();
 
