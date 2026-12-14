@@ -1,0 +1,30 @@
+{
+  "name": "egekey-web",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "tsx test/panel.ts",
+    "dev": "vite",
+    "build": "tsc -p . && vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "@terminal3/t3n-sdk": "^5.47.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "ethers": "^6.17.0",
+    "playwright": "^1.66.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

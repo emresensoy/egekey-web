@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EgeKey — your data, your agent's rules</title>
+  <meta name="description" content="Seal your details in a Terminal 3 enclave and decide exactly what an AI agent may ask about them.">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">EgeKey <span>control panel</span></div>
+    <div id="who" class="who" hidden></div>
+  </header>
+
+  <main>
+    <section id="intro" class="card">
+      <h1>Your data stays sealed. Your agent gets answers.</h1>
+      <p>
+        Seal your details inside a <a href="https://terminal3.io" target="_blank" rel="noopener">Terminal 3</a>
+        confidential-compute enclave. Then allow the EgeKey agent to ask yes-or-no questions about them
+        ("over 18?", "income above 3,000?"). The agent never sees a name, a number or a date, and you can
+        take its access back at any time.
+      </p>
+      <p class="note">Testnet. Use example data, not your real details.</p>
+    </section>
+
+    <section id="signin" class="card">
+      <h2>Sign in to Terminal 3</h2>
+      <form id="email-form" class="row">
+        <input id="email" type="email" required placeholder="you@example.com" autocomplete="email">
+        <button type="submit">Email me a code</button>
+      </form>
+      <form id="otp-form" class="row" hidden>
+        <input id="otp" required inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email">
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="hint">Use the email of your <a id="claim-link" target="_blank" rel="noopener">Terminal 3 claim-page account</a>: that account holds your test credits.</p>
+      <div class="or">or</div>
+      <button id="wallet-btn" class="secondary">Sign in with a browser wallet</button>
+      <p id="signin-status" class="status"></p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <div class="head">
+          <h2>1. Your sealed record</h2>
+          <span id="credits" class="pill"></span>
+        </div>
+        <p>Only you can write or delete it. Nobody, not even EgeKey, can read the values back out.</p>
+        <form id="record-form" class="record"></form>
+        <div class="row">
+          <button id="example-btn" class="secondary" type="button">Fill with example data</button>
+          <button id="store-btn" type="button">Seal my record</button>
+          <button id="forget-btn" class="danger" type="button">Delete my record</button>
+        </div>
+        <p id="record-status" class="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>2. Agent access</h2>
+        <div class="agent">
+          <div>
+            <strong id="agent-name"></strong>
+            <code id="agent-did"></code>
+            <p>May call <code>check</code> on your vault: yes-or-no answers only. It cannot store, delete or read your record, and it cannot reach the internet.</p>
+          </div>
+          <button id="grant-btn" type="button"></button>
+        </div>
+        <details>
+          <summary>All your delegations</summary>
+          <table id="grants"><thead><tr><th>Grantee</th><th>Contract</th><th>Function</th><th></th></tr></thead><tbody></tbody></table>
+        </details>
+        <p id="grant-status" class="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>3. What the agent sees</h2>
+        <p>The same yes-or-no questions a lender's agent would ask, run on your sealed record.</p>
+        <button id="preview-btn" type="button" class="secondary">Run a lending pre-check</button>
+        <ul id="answers" class="answers"></ul>
+        <p id="preview-status" class="status"></p>
+      </section>
+
+      <section class="card">
+        <div class="head">
+          <h2>4. Activity on your behalf</h2>
+          <button id="log-btn" type="button" class="secondary small">Refresh</button>
+        </div>
+        <p>Every call made by you or for you, from Terminal 3's tamper-evident log.</p>
+        <table id="log"><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Result</th></tr></thead><tbody></tbody></table>
+        <button id="log-more" type="button" class="secondary small" hidden>Older</button>
+        <p id="log-status" class="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    EgeKey · built on the Terminal 3 ADK · the owner's hardware key lives in an NXP SE050 secure element
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
