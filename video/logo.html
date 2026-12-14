@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>EgeKey logo</title>
+<style>
+  /* Square logo for the DoraHacks BUIDL. Everything sits inside the centre circle so a round crop keeps it. */
+  :root { --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #3ccf9e; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1024px; height: 1024px; background: var(--bg); overflow: hidden;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; }
+  .word { font-size: 132px; font-weight: 800; letter-spacing: -2px; color: var(--text); line-height: 1; }
+  .word b { color: var(--accent); font-weight: 800; }
+  .sub { font-size: 46px; font-weight: 600; color: var(--muted); letter-spacing: 1px; }
+</style></head>
+<body><div class="wrap">
+  <!-- A key whose bow is a secure-element chip: the owner's key lives in the SE050. -->
+  <svg width="440" height="300" viewBox="0 0 440 300" aria-hidden="true">
+    <g fill="none" stroke="#3ccf9e" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="30" y="60" width="180" height="180" rx="34"/>
+      <path d="M210 150 H405 M345 150 V205 M395 150 V190"/>
+    </g>
+    <g stroke="#3ccf9e" stroke-width="12" stroke-linecap="round">
+      <path d="M75 60 V28 M120 60 V28 M165 60 V28 M75 240 V272 M120 240 V272 M165 240 V272 M30 105 H0 M30 150 H0 M30 195 H0"/>
+    </g>
+    <rect x="82" y="112" width="76" height="76" rx="14" fill="#3ccf9e"/>
+  </svg>
+  <div class="word">Ege<b>Key</b></div>
+  <div class="sub">Agent Gateway</div>
+</div></body></html>
