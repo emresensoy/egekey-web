@@ -35,3 +35,10 @@ sets the CSP and relays `/t3n/` to `cn-api.sg.testnet.t3n.terminal3.io`, because
 CORS headers. The relay passes the load balancer's `GCLB` affinity cookie, scoped to `/t3n/`:
 without it a session lands on another node and fails with "Session not found". Browsers allow Web
 Crypto only on HTTPS; the certificate is from `certbot --nginx -d egekey.egerobotics.com` (auto-renewed).
+
+## Demo video assets
+
+`video/render-cards.ts` renders the title cards and the architecture diagram (`video/cards.html`) to
+1920x1080 PNGs. `video/terminal-clip.ts` runs a command for real, saves its timed output as JSON and
+records a terminal-style replay as MP4 (waits capped at 1.2 s; `--replay` re-renders without running).
+`test/demo-clip.ts` records the panel walkthrough from the live site.

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EgeKey video cards</title>
+<style>
+  :root { --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #8b949e; --accent: #3ccf9e; --warn: #f0b72f; --bad: #f2877d; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  html.transparent, html.transparent body { background: transparent; }
+  .card { display: none; width: 1920px; height: 1080px; padding: 120px 160px; position: relative; }
+  .card.on { display: flex; flex-direction: column; justify-content: center; }
+  .brand { font-size: 44px; font-weight: 800; letter-spacing: 1px; }
+  .brand span { color: var(--accent); }
+  h1 { font-size: 88px; line-height: 1.1; font-weight: 800; margin: 28px 0 32px; max-width: 1500px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { font-size: 34px; color: var(--muted); }
+  .lines p { font-size: 58px; line-height: 1.25; font-weight: 700; margin-bottom: 40px; max-width: 1550px; }
+  .lines p.dim { color: var(--muted); font-weight: 600; }
+  .lines p.bad { color: var(--bad); }
+  .foot { position: absolute; left: 160px; right: 160px; bottom: 80px; font-size: 26px; color: var(--muted); display: flex; justify-content: space-between; }
+  .links { display: grid; grid-template-columns: 260px 1fr; gap: 14px 28px; font-size: 30px; margin-top: 40px; }
+  .links dt { color: var(--muted); }
+  .links dd { font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 28px; }
+  /* lower third */
+  .lower { position: absolute; left: 80px; bottom: 80px; background: rgba(13,17,23,0.92); border-left: 8px solid var(--warn); padding: 26px 40px; font-size: 36px; font-weight: 700; border-radius: 8px; }
+  .lower small { display: block; font-size: 26px; font-weight: 500; color: var(--muted); margin-top: 6px; }
+  /* diagram */
+  #diagram { padding: 70px 90px; justify-content: flex-start; }
+  #diagram h2 { font-size: 48px; font-weight: 800; margin-bottom: 8px; }
+  #diagram .lead { font-size: 26px; color: var(--muted); margin-bottom: 30px; }
+  .dia { position: relative; width: 1740px; height: 820px; }
+  .box { position: absolute; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 22px 26px; }
+  .box h3 { font-size: 30px; margin-bottom: 8px; }
+  .box p { font-size: 22px; color: var(--muted); line-height: 1.35; }
+  .box code, .tag code { font-family: ui-monospace, monospace; color: var(--text); font-size: 0.95em; }
+  .tee { border: 3px solid var(--accent); background: rgba(60,207,158,0.06); }
+  .tee > h3 { color: var(--accent); }
+  .inner { position: absolute; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+  .inner h4 { font-size: 24px; margin-bottom: 4px; }
+  .inner p { font-size: 19px; color: var(--muted); line-height: 1.3; }
+  .hw { border-color: var(--warn); }
+  .hw h3 { color: var(--warn); }
+  svg.arrows { position: absolute; inset: 0; overflow: visible; }
+  .tag { position: absolute; font-size: 21px; color: var(--text); background: var(--bg); padding: 2px 8px; border-radius: 6px; }
+  .tag.ok { color: var(--accent); }
+  .tag.warn { color: var(--warn); }
+  .seal { position: absolute; font-size: 22px; color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="card" id="title">
+  <div class="brand">Ege<span>Key</span> × Terminal 3</div>
+  <h1>Your AI agent does the job.<br><em>It never holds the keys.</em></h1>
+  <div class="sub">A hardware key for the owner · a confidential-compute enclave for the data · yes-or-no answers for the agent</div>
+  <div class="foot"><span>Terminal 3 ADK · NXP SE050 · ESP32-S3</span><span>EgeKey Build on DoraHacks</span></div>
+</section>
+
+<section class="card" id="problem">
+  <div class="lines">
+    <p>AI agents can now book flights, check loans and move money.</p>
+    <p class="dim">To do it, we hand them our API keys, our passport and our bank details.</p>
+    <p class="bad">One leaked prompt, and it's all gone.</p>
+  </div>
+</section>
+
+<section class="card" id="closing">
+  <div class="brand">Ege<span>Key</span></div>
+  <h1>EgeKey decides. <em>Terminal 3 enforces.</em></h1>
+  <div class="sub">The agent just does its job, without ever holding the keys.</div>
+  <dl class="links">
+    <dt>Try it</dt><dd>https://egekey.egerobotics.com</dd>
+    <dt>Code</dt><dd>github.com/emresensoy/egekey-t3n · egekey-mcp-gateway · egekey-web</dd>
+    <dt>Vault contract</dt><dd>github.com/emresensoy/agent-vault-starter (vault-lending-rules)</dd>
+    <dt>Owner (SE050)</dt><dd>did:t3n:52bc0db93872949bdb8599d1374e196f564bead5</dd>
+    <dt>Agent</dt><dd>did:t3n:0682316604e6d79cc80c1f3f11328eab6af67a6c</dd>
+  </dl>
+  <div class="foot"><span>Built on Terminal 3 ADK, an NXP SE050 and an ESP32-S3</span><span>EgeKey Build on DoraHacks</span></div>
+</section>
+
+<section class="card" id="testnet">
+  <div class="lower">Testnet and Duffel test mode<small>No real money, no real tickets, example data only.</small></div>
+</section>
+
+<section class="card" id="pin">
+  <div class="lower">PIN entered on the device<small>Not filmed: the PIN never leaves the EgeKey board.</small></div>
+</section>
+
+<section class="card" id="diagram">
+  <h2>How EgeKey keeps the agent away from the keys</h2>
+  <div class="lead">Personal data and API keys stay sealed inside the enclave. The agent gets answers and references, never values.</div>
+  <div class="dia">
+    <svg class="arrows" width="1740" height="820">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker>
+        <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3ccf9e"/></marker>
+        <marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0b72f"/></marker>
+      </defs>
+      <line x1="320" y1="150" x2="398" y2="150" stroke="#8b949e" stroke-width="3" marker-end="url(#a)"/>
+      <line x1="720" y1="150" x2="858" y2="150" stroke="#8b949e" stroke-width="3" marker-end="url(#a)"/>
+      <line x1="858" y1="240" x2="722" y2="240" stroke="#3ccf9e" stroke-width="3" marker-end="url(#g)"/>
+      <line x1="1500" y1="380" x2="1526" y2="380" stroke="#8b949e" stroke-width="3" marker-end="url(#a)"/>
+      <line x1="320" y1="660" x2="858" y2="660" stroke="#f0b72f" stroke-width="3" marker-end="url(#y)"/>
+    </svg>
+
+    <div class="box" style="left:0; top:50px; width:320px; height:220px;">
+      <h3>Claude</h3>
+      <p>The AI agent: asks questions and books, through MCP tools.</p>
+    </div>
+
+    <div class="box" style="left:400px; top:30px; width:320px; height:300px;">
+      <h3>EgeKey MCP Gateway</h3>
+      <p><code>vault_check</code><br><code>flight_search</code><br><code>flight_book</code><br>Holds only the agent's own API key.</p>
+    </div>
+    <div class="tag ok" style="left:724px; top:252px; font-size:18px;">yes / no, PNR</div>
+    <div class="tag" style="left:752px; top:112px;">invoke</div>
+
+    <div class="box tee" style="left:860px; top:0; width:640px; height:820px;">
+      <h3>Terminal 3 enclave (TEE)</h3>
+      <p>Confidential compute: even the operator cannot read inside.</p>
+      <div class="inner" style="left:24px; top:150px; width:287px; height:200px;">
+        <h4>vault contract</h4>
+        <p>Sealed customer records. <code>check</code> answers rules with true / false only.</p>
+      </div>
+      <div class="inner" style="left:325px; top:150px; width:287px; height:200px;">
+        <h4>flight contract</h4>
+        <p>Sealed Duffel key. Fills in the passenger's details inside the enclave.</p>
+      </div>
+      <div class="inner" style="left:24px; top:372px; width:588px; height:160px;">
+        <h4>delegation + policy</h4>
+        <p>The agent may call only what the owner granted: <code>check</code>, <code>search-offers</code>, <code>book-offer</code>. Anything else is refused (HTTP 403).</p>
+      </div>
+      <div class="inner" style="left:24px; top:554px; width:588px; height:130px;">
+        <h4>activity log</h4>
+        <p>Tamper-evident: who acted, for whom, which function, the outcome.</p>
+      </div>
+      <div class="seal" style="left:24px; top:712px; width:590px;">Names, passports, bank details and API keys never leave this box.</div>
+    </div>
+
+    <div class="box" style="left:1528px; top:280px; width:212px; height:200px; padding:22px 18px;">
+      <h3>Duffel</h3>
+      <p><code style="font-size:19px">api.duffel.com</code><br>the only allowed host</p>
+    </div>
+
+    <div class="box hw" style="left:0; top:500px; width:320px; height:300px;">
+      <h3>Owner + EgeKey</h3>
+      <p>Signs in with a key inside an NXP SE050: PIN and button on the device. Grants and revokes the agent.</p>
+    </div>
+    <div class="tag warn" style="left:350px; top:620px;">sign-in · grant · revoke</div>
+  </div>
+</section>
+
+<script>
+  const id = location.hash.slice(1) || "title";
+  document.getElementById(id).classList.add("on");
+  if (["testnet", "pin"].includes(id)) document.documentElement.classList.add("transparent");
+</script>
+</body>
+</html>

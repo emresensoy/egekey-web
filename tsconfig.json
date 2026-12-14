@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": false
   },
-  "include": ["src", "test", "vite.config.ts"]
+  "include": ["src", "test", "video", "vite.config.ts"]
 }
