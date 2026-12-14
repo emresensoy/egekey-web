@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/emresensoy/egekey-web/actions/workflows/ci.yml/badge.svg)](https://github.com/emresensoy/egekey-web/actions/workflows/ci.yml)
 
+Demo video (3:28): https://youtu.be/ytmAKdV_KSU
+
 Web panel at https://egekey.egerobotics.com where a user, on T3N testnet:
 
 1. signs in to Terminal 3 with email (OTP; same identity as their claim-page account) or a browser wallet,
