@@ -147,14 +147,16 @@ async function vault(fn: "store" | "check" | "forget", input: unknown) {
   return t3n.executeAndDecode({ contract_id: VAULT_CONTRACT, contract_version: vaultVersion, function_name: fn, input }) as Promise<any>;
 }
 
+async function sealRecord() {
+  await vault("store", readForm(recordForm));
+  recordForm.reset(); // the values leave the page once sealed
+  status("record-status", "Sealed. The form is cleared: the values now live only inside the enclave.", "ok");
+  await Promise.all([refreshCredits(), refreshLog()]);
+}
+
 $("store-btn").addEventListener("click", () => {
   if (!recordForm.reportValidity()) return;
-  return run($<HTMLButtonElement>("store-btn"), "record-status", "Sealing your record in the enclave…", async () => {
-    await vault("store", readForm(recordForm));
-    recordForm.reset(); // the values leave the page once sealed
-    status("record-status", "Sealed. The form is cleared: the values now live only inside the enclave.", "ok");
-    await Promise.all([refreshCredits(), refreshLog()]);
-  });
+  return run($<HTMLButtonElement>("store-btn"), "record-status", "Sealing your record in the enclave…", sealRecord);
 });
 
 $("forget-btn").addEventListener("click", () => {
@@ -205,14 +207,16 @@ async function revokeWhere(match: (g: BoundGrant) => boolean) {
 $("grant-btn").addEventListener("click", () => {
   const btn = $<HTMLButtonElement>("grant-btn");
   if (agentAllowed) return run(btn, "grant-status", "Revoking…", () => revokeWhere(isAgentCheck));
-  return run(btn, "grant-status", "Allowing…", async () => {
-    await t3n.updateMemberDelegation(
-      fanOutGrant<BoundGrant>({ grantee: AGENT.did, contract_id: VAULT_CONTRACT, scopes: [], allowed_hosts: [] }, ["check"]),
-    );
-    await Promise.all([refreshGrants(), refreshCredits(), refreshLog()]);
-    status("grant-status", `${AGENT.name} may now ask yes-or-no questions about your record.`, "ok");
-  });
+  return run(btn, "grant-status", "Allowing…", allowAgent);
 });
+
+async function allowAgent() {
+  await t3n.updateMemberDelegation(
+    fanOutGrant<BoundGrant>({ grantee: AGENT.did, contract_id: VAULT_CONTRACT, scopes: [], allowed_hosts: [] }, ["check"]),
+  );
+  await Promise.all([refreshGrants(), refreshCredits(), refreshLog()]);
+  status("grant-status", `${AGENT.name} may now ask yes-or-no questions about your record.`, "ok");
+}
 
 // ---- 3. What the agent sees ----
 
@@ -225,17 +229,43 @@ const RULE_LABELS: Record<string, string> = {
   max_debt_to_income_pct: "Debt payments at most 35% of income",
 };
 
+async function showPreview() {
+  const res = await vault("check", { rules: PREVIEW_RULES });
+  const items = Object.entries(res.answers as Record<string, boolean>).map(([rule, ok]) => {
+    const li = document.createElement("li");
+    li.append(RULE_LABELS[rule] ?? rule, Object.assign(document.createElement("span"), { textContent: ok ? "yes" : "no", className: ok ? "yes" : "no" }));
+    return li;
+  });
+  $("answers").replaceChildren(...items);
+  status("preview-status", "This is everything the agent would get back: no values.", "ok");
+  await Promise.all([refreshCredits(), refreshLog()]);
+}
+
 $("preview-btn").addEventListener("click", () =>
-  run($<HTMLButtonElement>("preview-btn"), "preview-status", "Asking the enclave…", async () => {
-    const res = await vault("check", { rules: PREVIEW_RULES });
-    const items = Object.entries(res.answers as Record<string, boolean>).map(([rule, ok]) => {
-      const li = document.createElement("li");
-      li.append(RULE_LABELS[rule] ?? rule, Object.assign(document.createElement("span"), { textContent: ok ? "yes" : "no", className: ok ? "yes" : "no" }));
-      return li;
-    });
-    $("answers").replaceChildren(...items);
-    status("preview-status", "This is everything the agent would get back: no values.", "ok");
-    await Promise.all([refreshCredits(), refreshLog()]);
+  run($<HTMLButtonElement>("preview-btn"), "preview-status", "Asking the enclave…", showPreview),
+);
+
+// ---- One click: steps 1–3 with example data; an existing record is never overwritten ----
+
+const isNoRecord = (err: unknown) => /no.?record|NoRecord/i.test(err instanceof Error ? err.message : String(err));
+
+$("quick-btn").addEventListener("click", () =>
+  run($<HTMLButtonElement>("quick-btn"), "quick-status", "Looking for your sealed record…", async () => {
+    try {
+      await showPreview();
+    } catch (err) {
+      if (!isNoRecord(err)) throw err;
+      status("quick-status", "Sealing an example record in the enclave…");
+      fillForm(recordForm, EXAMPLE);
+      await sealRecord();
+      await showPreview();
+    }
+    if (!agentAllowed) {
+      status("quick-status", `Allowing ${AGENT.name} to ask yes-or-no questions…`);
+      await allowAgent();
+    }
+    status("quick-status", "Done: your record is sealed and the agent is allowed. Now connect your AI assistant in step 5.", "ok");
+    $("link-btn").scrollIntoView({ behavior: "smooth", block: "center" });
   }),
 );
 

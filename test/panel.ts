@@ -72,13 +72,25 @@ try {
   assert.ok(log.some((r) => /check · vault/.test(r!)), "activity log shows the check");
   assert.ok(log.some((r) => /store · vault/.test(r!)), "activity log shows the store");
   console.log(`ok 6 - activity log lists ${log.length} rows, including store and check`);
+
+  // From scratch: no record and no grant, so one click must seal the example and allow the agent.
+  await click("forget-btn");
+  await waitForText(page, "#record-status", /deleted/);
+  await click("grant-btn");
+  await waitForText(page, "#grant-status", /revoked/);
+  await click("quick-btn");
+  await waitForText(page, "#quick-status", /Done: your record is sealed/);
+  assert.match((await page.textContent("#record-status"))!, /Sealed/, "one click sealed the example record");
+  assert.equal((await page.$$eval("#answers li", (lis) => lis.length)), 6, "one click shows the six answers");
+  assert.equal(await page.textContent("#grant-btn"), "Revoke access", "one click leaves the agent allowed");
+  console.log("ok 7 - one-click setup from no record and no grant seals the example and allows the agent");
   await browser.close();
 
   const fresh = await openWithWallet(url, Wallet.createRandom().privateKey);
   await fresh.page.click("#wallet-btn");
   await fresh.page.waitForSelector("#app:not([hidden])", { timeout: 90_000 });
   assert.match((await waitForText(fresh.page, "#record-status", /credits/))!, /no test credits/);
-  console.log("ok 7 - a new account with zero credits is told to claim credits");
+  console.log("ok 8 - a new account with zero credits is told to claim credits");
 
   await fresh.page.click("#link-btn");
   const linked = await waitForText(fresh.page, "#link-status", /Token ready/, 90_000);
@@ -89,7 +101,7 @@ try {
   assert.equal(await fresh.page.textContent("#link-url-app"), "https://egekey.egerobotics.com/mcp", "Claude app steps show the server URL");
   await fresh.page.click("#link-revoke");
   await waitForText(fresh.page, "#link-status", /revoked/);
-  console.log("ok 8 - wallet sign-in through the gateway issues a DID-bound token, then revokes it");
+  console.log("ok 9 - wallet sign-in through the gateway issues a DID-bound token, then revokes it");
   await fresh.browser.close();
 } finally {
   stop();
