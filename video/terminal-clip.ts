@@ -40,10 +40,8 @@ const code = await new Promise<number>((done) => {
   child.stderr.on("data", take);
   child.on("close", (c) => done(c ?? 1));
 });
-if (code !== 0) {
-  console.error(chunks.map((c) => c.text).join(""));
-  throw new Error(`command exited with ${code}`);
-}
+// A non-zero exit is kept (a refusal can be the point of the clip) but reported.
+if (code !== 0) console.error(`note: command exited with ${code}; output:\n${chunks.map((c) => c.text).join("")}`);
 const t: Transcript = { recorded_at: new Date(started).toISOString(), cwd: basename(cwd), command: shown, exit_code: code, chunks };
 writeFileSync(join(outDir, `${name}.json`), JSON.stringify(t, null, 2) + "\n");
 return t;
