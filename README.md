@@ -42,3 +42,7 @@ Crypto only on HTTPS; the certificate is from `certbot --nginx -d egekey.egerobo
 1920x1080 PNGs. `video/terminal-clip.ts` runs a command for real, saves its timed output as JSON and
 records a terminal-style replay as MP4 (waits capped at 1.2 s; `--replay` re-renders without running).
 `test/demo-clip.ts` records the panel walkthrough from the live site.
+
+## License
+
+Original EgeKey code in this repository is licensed under the source-available evaluation terms; see [LICENSE](LICENSE). Third-party components retain their own licenses and notices. This license does not extend to separate EgeKey hardware, firmware or other repositories.
