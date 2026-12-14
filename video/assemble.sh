@@ -59,10 +59,12 @@ clip scene6/6a-try-store.mp4
 clip scene6/6b-monitor.mp4
 clip scene6/6c-analytics.mp4
 clip scene6/6d-gateway-report.mp4
-card closing.png 10
+card closing.png 16
 
 ffmpeg -loglevel error -y -f concat -safe 0 -i "$TMP/list.txt" -c copy "$TMP/all.mp4"
-SILENT=(-f lavfi -i anullsrc=r=48000:cl=stereo -shortest -c:a aac -b:a 128k -movflags +faststart)
+# Voice-over from video/voiceover.py when it exists, otherwise a silent track.
+if [ -f "$V/narration.wav" ]; then AUDIO=(-i "$V/narration.wav" -af apad); else AUDIO=(-f lavfi -i anullsrc=r=48000:cl=stereo); fi
+SILENT=("${AUDIO[@]}" -map 0:v -map 1:a -shortest -c:a aac -b:a 160k -ar 48000 -movflags +faststart)
 ffmpeg -loglevel error -y -i "$TMP/all.mp4" "${SILENT[@]}" -c:v copy "$V/egekey-demo-clean.mp4"
 STYLE="FontName=DejaVu Sans,FontSize=9,PrimaryColour=&H00FFFFFF,BackColour=&H00000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=5,Alignment=2" # libass sizes are on a 288-line canvas: 9 ≈ 34 px at 1080p
 ffmpeg -loglevel error -y -i "$TMP/all.mp4" "${SILENT[@]}" \

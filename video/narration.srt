@@ -91,9 +91,9 @@ The tenant sees how many people use the vault and what the agent did, never what
 The gateway counts unique users and the credit it sponsors. EgeKey's own accounts are not counted.
 
 24
-00:03:12,000 --> 00:03:17,500
+00:03:12,000 --> 00:03:19,000
 EgeKey decides. Terminal 3 enforces. The agent just does its job, without ever holding the keys.
 
 25
-00:03:17,500 --> 00:03:22,000
+00:03:19,000 --> 00:03:27,000
 Built on the Terminal 3 ADK, an NXP SE050 and an ESP32-S3, for the EgeKey Build on DoraHacks.
